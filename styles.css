@@ -56,8 +56,8 @@ body {
 
 /* 基本資料：一排四欄 */
 .basic-grid { display: grid; grid-template-columns: 2fr 1fr 1.4fr 2fr; gap: 14px; }
-/* 11 指標：寬螢幕自動兩欄 */
-.ind-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(430px, 1fr)); gap: 10px 24px; }
+/* 11 指標：單一直欄，由上往下排 */
+.ind-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
 /* 偏愛分配：一排四欄 */
 .pref-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 
