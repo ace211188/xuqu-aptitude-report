@@ -32,32 +32,41 @@ body {
   line-height: 1.6;
 }
 
-/* ---------------- 版面：左輸入、右預覽 ---------------- */
-.app {
-  display: grid;
-  grid-template-columns: 600px 1fr;
-  min-height: 100vh;
+/* ---------------- 版面：單一完整介面（輸入畫面／報告畫面切換） ---------------- */
+.view { min-height: 100vh; }
+.view[hidden] { display: none; }
+
+/* 頂部標題 */
+.topbar {
+  text-align: center;
+  padding: 26px 20px 20px;
+  background: linear-gradient(180deg, #fff, var(--cream));
+  border-bottom: 1px solid var(--line);
 }
-.panel {
-  background: #fff;
-  border-right: 1px solid var(--line);
-  padding: 24px 22px 60px;
-  overflow-y: auto;
-  height: 100vh;
+.topbar h1 { font-size: 24px; margin: 0 0 4px; color: var(--brand-red); font-weight: 800; letter-spacing: 1px; }
+.topbar .sub { font-size: 13.5px; color: var(--ink-soft); margin: 0; }
+
+/* 表單容器：置中、有最大寬度 */
+.form-wrap { max-width: 1000px; margin: 0 auto; padding: 20px 24px 80px; }
+.form-section {
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 18px 22px 20px; margin-bottom: 18px; box-shadow: var(--shadow);
 }
-.preview {
-  padding: 28px;
-  overflow-y: auto;
-  height: 100vh;
+.form-section > .sub { font-size: 12.5px; color: var(--ink-soft); margin: 0 0 12px; }
+
+/* 基本資料：一排四欄 */
+.basic-grid { display: grid; grid-template-columns: 2fr 1fr 1.4fr 2fr; gap: 14px; }
+/* 11 指標：寬螢幕自動兩欄 */
+.ind-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(430px, 1fr)); gap: 10px 24px; }
+/* 偏愛分配：一排四欄 */
+.pref-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+
+@media (max-width: 720px) {
+  .basic-grid { grid-template-columns: 1fr 1fr; }
+  .ind-grid { grid-template-columns: 1fr; }
 }
 
-.panel h1 {
-  font-size: 19px; margin: 0 0 2px;
-  color: var(--brand-red); font-weight: 800;
-}
-.panel .sub { font-size: 12.5px; color: var(--ink-soft); margin: 0 0 18px; }
-
-.field { margin-bottom: 13px; }
+.field { margin-bottom: 4px; }
 .field > label {
   display: block; font-size: 13px; font-weight: 700;
   margin-bottom: 4px; color: var(--ink);
@@ -76,8 +85,8 @@ select { cursor: pointer; }
 input:focus, select:focus { outline: 2px solid var(--brand-orange); outline-offset: -1px; }
 
 .section-title {
-  font-size: 13px; font-weight: 800; color: var(--brand-orange);
-  margin: 22px 0 10px; padding-bottom: 5px; border-bottom: 2px dashed var(--line);
+  font-size: 15px; font-weight: 800; color: var(--brand-orange);
+  margin: 0 0 14px; padding-bottom: 7px; border-bottom: 2px dashed var(--line);
   letter-spacing: .5px;
 }
 
@@ -118,17 +127,35 @@ input:focus, select:focus { outline: 2px solid var(--brand-orange); outline-offs
 .pref-total.bad { color: var(--brand-red); }
 
 .btn {
-  width: 100%; padding: 13px; margin-top: 22px; border: none; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 11px 22px; border: none; cursor: pointer;
   background: var(--brand-red); color: #fff; font-size: 15px; font-weight: 800;
   border-radius: 11px; font-family: inherit; letter-spacing: 1px;
-  transition: opacity .15s;
+  transition: opacity .15s, transform .1s;
 }
-.btn:hover { opacity: .9; }
+.btn:hover { opacity: .92; }
+.btn:active { transform: translateY(1px); }
 .btn.secondary { background: var(--brand-orange); }
 .btn.ghost { background: var(--cream-deep); color: var(--ink); }
-.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.msg { font-size: 12.5px; margin-top: 10px; padding: 9px 11px; border-radius: 8px; display: none; }
+.btn.btn-lg { padding: 15px 48px; font-size: 17px; border-radius: 13px; }
+
+.form-actions { text-align: center; margin: 6px 0 22px; }
+
+.msg { font-size: 13px; margin: 0 0 16px; padding: 11px 14px; border-radius: 8px; display: none; max-width: 1000px; }
+.form-wrap .msg { margin-left: auto; margin-right: auto; }
 .msg.err { display: block; background: #FBE4E1; color: var(--brand-red); }
+
+/* ---------------- 報告畫面：動作列 + 縮放舞台 ---------------- */
+.report-actionbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 20px; background: rgba(255,255,255,.92);
+  backdrop-filter: blur(6px); border-bottom: 1px solid var(--line);
+}
+.report-actionbar .ab-spacer { flex: 1; }
+#report-stage { display: flex; justify-content: center; padding: 24px 16px 48px; }
+#report-fit { position: relative; }        /* 尺寸由 JS 設為縮放後大小 */
+#report-fit > #report { transform-origin: top left; }  /* 縮放比例由 JS 設定 */
 
 /* ============================================================
  *  報告卡（對齊範例：橫式、左右兩欄）
@@ -311,9 +338,11 @@ input:focus, select:focus { outline: 2px solid var(--brand-orange); outline-offs
 .tpl-bar-val { font-size: 13px; font-weight: 800; color: #6b6152; text-align: right; }
 
 @media print {
-  .panel { display: none !important; }
-  .app { display: block; }
-  .preview { height: auto; padding: 0; overflow: visible; }
-  .report { box-shadow: none; border-radius: 0; margin: 0; border: none; }
+  #input-view, .report-actionbar { display: none !important; }
+  #report-view[hidden] { display: block !important; }      /* 確保列印時報告可見 */
+  #report-stage { padding: 0 !important; display: block !important; }
+  #report-fit { width: 1123px !important; height: 794px !important; }
+  #report-fit > #report { transform: none !important; }     /* 列印用原尺寸，不縮放 */
+  #report { box-shadow: none !important; }
   @page { size: A4 landscape; margin: 0; }
 }

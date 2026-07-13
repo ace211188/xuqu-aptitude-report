@@ -9,44 +9,63 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app">
-    <!-- ============ 左側：輸入面板 ============ -->
-    <div class="panel">
+  <!-- ============ 畫面一：輸入 ============ -->
+  <div id="input-view" class="view">
+    <header class="topbar">
       <h1>序曲音樂適性學習測驗</h1>
-      <p class="sub">填寫評分 → 一鍵產出品牌報告 PDF</p>
+      <p class="sub">填寫學生資料與評分，一鍵產出品牌報告</p>
+    </header>
 
-      <div class="field"><label>學生姓名</label><input type="text" id="f-name" placeholder="王小明" /></div>
-      <div class="grid2">
-        <div class="field"><label>年齡</label><input type="number" id="f-age" min="1" max="99" placeholder="6" /></div>
-        <div class="field"><label>測驗日期</label><input type="date" id="f-date" /></div>
-      </div>
-      <div class="field"><label>測驗老師 <span class="note">（可選現有或直接輸入新老師）</span></label>
-        <input type="text" id="f-teacher" list="teacher-list" autocomplete="off" placeholder="選擇或輸入老師姓名" />
-        <datalist id="teacher-list"></datalist>
-      </div>
+    <div class="form-wrap">
+      <section class="form-section">
+        <h2 class="section-title">學生基本資料</h2>
+        <div class="basic-grid">
+          <div class="field"><label>學生姓名</label><input type="text" id="f-name" placeholder="王小明" /></div>
+          <div class="field"><label>年齡</label><input type="number" id="f-age" min="1" max="99" placeholder="6" /></div>
+          <div class="field"><label>測驗日期</label><input type="date" id="f-date" /></div>
+          <div class="field"><label>測驗老師 <span class="note">（可選或直接輸入）</span></label>
+            <input type="text" id="f-teacher" list="teacher-list" autocomplete="off" placeholder="選擇或輸入老師姓名" />
+            <datalist id="teacher-list"></datalist>
+          </div>
+        </div>
+      </section>
 
-      <div class="section-title">11 項指標評分　<span class="note" style="font-weight:400">點選對應分數格子</span></div>
-      <div id="indicator-fields"></div>
+      <section class="form-section">
+        <h2 class="section-title">11 項指標評分 <span class="note" style="font-weight:400">點選對應分數格子</span></h2>
+        <div id="indicator-fields" class="ind-grid"></div>
+      </section>
 
-      <div class="section-title">樂器偏愛分配（共 5 分）</div>
-      <p class="sub" style="margin-top:-4px">依孩子喜好，把 5 分自由分配給下列樂器</p>
-      <div id="pref-fields"></div>
-      <div id="pref-total" class="pref-total">偏愛分配合計：0 / 5</div>
+      <section class="form-section">
+        <h2 class="section-title">樂器偏愛分配（共 5 分）</h2>
+        <p class="sub" style="margin-top:-4px">依孩子喜好，把 5 分自由分配給下列樂器</p>
+        <div id="pref-fields" class="pref-grid"></div>
+        <div id="pref-total" class="pref-total">偏愛分配合計：0 / 5</div>
+      </section>
 
-      <button class="btn" id="btn-gen">產生報告</button>
-      <div class="btn-row">
-        <button class="btn secondary" id="btn-pdf">下載 PDF</button>
-      </div>
       <div id="msg" class="msg"></div>
 
-      <div class="section-title">歷史紀錄</div>
-      <div id="history"></div>
-    </div>
+      <div class="form-actions">
+        <button class="btn btn-lg" id="btn-gen">產生報告 →</button>
+      </div>
 
-    <!-- ============ 右側：報告預覽 ============ -->
-    <div class="preview">
-      <div id="report" class="report">
-        <div class="placeholder-hint">← 填寫左側資料後，按「產生報告」即可預覽</div>
+      <section class="form-section">
+        <h2 class="section-title">歷史紀錄</h2>
+        <div id="history"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ============ 畫面二：報告 ============ -->
+  <div id="report-view" class="view" hidden>
+    <div class="report-actionbar">
+      <button class="btn ghost" id="btn-back">← 返回編輯</button>
+      <span class="ab-spacer"></span>
+      <button class="btn secondary" id="btn-print">🖨 列印</button>
+      <button class="btn" id="btn-pdf">⬇ 下載 PDF</button>
+    </div>
+    <div id="report-stage">
+      <div id="report-fit">
+        <div id="report" class="report"></div>
       </div>
     </div>
   </div>

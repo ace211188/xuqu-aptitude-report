@@ -276,6 +276,32 @@ function renderReport(data, comp, comments) {
 }
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+/* ---------------- 畫面切換（輸入 ⇄ 報告）＋ 報告縮放 ---------------- */
+const REPORT_W = 1123, REPORT_H = 794;
+// 依可用寬度把報告等比縮放，讓整份報告完整顯示（不超過原尺寸）
+function fitReport() {
+  const stage = $("#report-stage");
+  const fit = $("#report-fit");
+  const rep = $("#report");
+  if (!stage || !fit || !rep) return;
+  const avail = stage.clientWidth - 32;          // 扣掉左右 padding
+  const scale = Math.min(1, avail / REPORT_W);
+  rep.style.transform = `scale(${scale})`;
+  fit.style.width = REPORT_W * scale + "px";
+  fit.style.height = REPORT_H * scale + "px";
+}
+function showReport() {
+  $("#input-view").hidden = true;
+  $("#report-view").hidden = false;
+  fitReport();
+  window.scrollTo(0, 0);
+}
+function showInput() {
+  $("#report-view").hidden = true;
+  $("#input-view").hidden = false;
+  window.scrollTo(0, 0);
+}
+
 /* ---------------- 主流程 ---------------- */
 let lastData = null;
 function generate() {
@@ -285,6 +311,7 @@ function generate() {
     msg.className = "msg err";
     msg.innerHTML = "⚠️ " + errs.slice(0, 4).join("<br>⚠️ ") +
       (errs.length > 4 ? `<br>…共 ${errs.length} 項待補` : "");
+    msg.scrollIntoView({ behavior: "smooth", block: "center" });
     return;
   }
   msg.className = "msg"; msg.textContent = "";
@@ -292,9 +319,9 @@ function generate() {
   const comments = buildComments(data);
   renderReport(data, comp, comments);
   lastData = { data, comp };
-  $("#btn-pdf").disabled = false;
   rememberTeacher(data.teacher);
   saveRecord(data, comp);
+  showReport();          // 產生後跳轉到報告畫面
 }
 
 /* ---------------- PDF 匯出 ---------------- */
@@ -302,7 +329,16 @@ async function exportPDF() {
   if (!lastData) return;
   const { data } = lastData;
   const node = $("#report");
-  const canvas = await html2canvas(node, { scale: 2, backgroundColor: "#FAF3E8", useCORS: true });
+  // 擷取前先解除螢幕縮放，確保以原始 1123×794 清晰輸出，之後還原
+  const prevTransform = node.style.transform;
+  node.style.transform = "none";
+  let canvas;
+  try {
+    await document.fonts.ready;
+    canvas = await html2canvas(node, { scale: 2, backgroundColor: "#FAF3E8", useCORS: true });
+  } finally {
+    node.style.transform = prevTransform;
+  }
   const img = canvas.toDataURL("image/jpeg", 0.95);
   const { jsPDF } = window.jspdf;
   const pdf = new jsPDF({ orientation: "landscape", unit: "pt", format: "a4" });
@@ -313,6 +349,12 @@ async function exportPDF() {
   pdf.addImage(img, "JPEG", (pw - w) / 2, (ph - h) / 2, w, h);
   const d = data.date.replace(/-/g, "");
   pdf.save(`${d}_${data.name}_適性測驗報告.pdf`);
+}
+
+/* 列印：@media print 會隱藏輸入畫面與動作列、以原尺寸輸出報告 */
+function printReport() {
+  if (!lastData) return;
+  window.print();
 }
 
 /* ---------------- 紀錄儲存（Supabase 優先，否則 localStorage） ---------------- */
@@ -428,6 +470,11 @@ window.addEventListener("DOMContentLoaded", () => {
   $("#f-date").value = new Date().toISOString().slice(0, 10);
   $("#btn-gen").addEventListener("click", generate);
   $("#btn-pdf").addEventListener("click", exportPDF);
-  $("#btn-pdf").disabled = true;
+  $("#btn-print").addEventListener("click", printReport);
+  $("#btn-back").addEventListener("click", showInput);
   refreshRecords();
+});
+// 視窗縮放時，若正在看報告則重新計算縮放比例
+window.addEventListener("resize", () => {
+  if (!$("#report-view").hidden) fitReport();
 });
