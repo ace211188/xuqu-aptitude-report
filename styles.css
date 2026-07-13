@@ -1,0 +1,319 @@
+/* ============================================================
+ * 序曲音樂學院｜適性學習測驗報告系統  styles.css
+ * 品牌色來源：logo 與範例報告
+ * ============================================================ */
+:root {
+  --cream: #FAF3E8;
+  --cream-card: #FBF6EC;
+  --cream-deep: #F3E8D5;
+  --brand-red: #C0392B;
+  --brand-orange: #E5893C;
+  --brand-gold: #C9A96A;
+  --ink: #3A342B;
+  --ink-soft: #6B6152;
+  --line: #D9C7A6;
+  --green: #6AA55A;
+  --green-bg: #EDF4E8;
+  --orange-bg: #FBEEDD;
+  --piano: #4A78C4;
+  --violin: #8E7CC3;
+  --flute: #E5893C;
+  --drums: #E9C43D;
+  --shadow: 0 2px 10px rgba(140, 110, 60, .12);
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  background: #EFE6D6;
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+/* ---------------- 版面：左輸入、右預覽 ---------------- */
+.app {
+  display: grid;
+  grid-template-columns: 600px 1fr;
+  min-height: 100vh;
+}
+.panel {
+  background: #fff;
+  border-right: 1px solid var(--line);
+  padding: 24px 22px 60px;
+  overflow-y: auto;
+  height: 100vh;
+}
+.preview {
+  padding: 28px;
+  overflow-y: auto;
+  height: 100vh;
+}
+
+.panel h1 {
+  font-size: 19px; margin: 0 0 2px;
+  color: var(--brand-red); font-weight: 800;
+}
+.panel .sub { font-size: 12.5px; color: var(--ink-soft); margin: 0 0 18px; }
+
+.field { margin-bottom: 13px; }
+.field > label {
+  display: block; font-size: 13px; font-weight: 700;
+  margin-bottom: 4px; color: var(--ink);
+}
+.field .scale-tag {
+  font-size: 11px; color: #fff; background: var(--brand-gold);
+  border-radius: 20px; padding: 1px 8px; margin-left: 6px; font-weight: 700;
+}
+.field .note { font-size: 11px; color: var(--ink-soft); font-weight: 400; }
+input[type="text"], input[type="number"], input[type="date"], select {
+  width: 100%; padding: 8px 10px; font-size: 13.5px;
+  border: 1px solid var(--line); border-radius: 9px;
+  background: var(--cream); color: var(--ink); font-family: inherit;
+}
+select { cursor: pointer; }
+input:focus, select:focus { outline: 2px solid var(--brand-orange); outline-offset: -1px; }
+
+.section-title {
+  font-size: 13px; font-weight: 800; color: var(--brand-orange);
+  margin: 22px 0 10px; padding-bottom: 5px; border-bottom: 2px dashed var(--line);
+  letter-spacing: .5px;
+}
+
+/* ---------------- 指標評分表（點格子選分、變色） ---------------- */
+.rub-row {
+  display: grid; grid-template-columns: 62px 1fr; gap: 8px;
+  align-items: stretch; margin-bottom: 8px;
+}
+.rub-name { display: flex; flex-direction: column; justify-content: center; }
+.rub-name .rn-name { font-size: 13px; font-weight: 700; color: var(--ink); }
+.rub-name .rn-scale {
+  font-size: 10px; color: #fff; background: var(--brand-gold);
+  border-radius: 20px; padding: 0 6px; width: fit-content; margin-top: 3px; font-weight: 700;
+}
+.rub-name .rub-note { font-size: 9px; color: var(--ink-soft); margin-top: 3px; line-height: 1.2; }
+.rub-cells { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; }
+.rub-cell {
+  border: 1.5px solid var(--line); background: var(--cream); border-radius: 9px;
+  padding: 5px 3px; cursor: pointer; font-family: inherit; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  min-height: 58px; transition: transform .1s, background .12s, border-color .12s;
+}
+.rub-cell:hover { border-color: var(--brand-orange); background: #fff; transform: translateY(-1px); }
+.rub-cell b { font-size: 15px; font-weight: 800; color: var(--brand-gold); line-height: 1; }
+.rub-cell span { font-size: 9.5px; color: var(--ink-soft); line-height: 1.25; }
+.rub-cell.sel {
+  background: var(--brand-orange); border-color: var(--brand-orange);
+  box-shadow: 0 2px 7px rgba(229, 137, 60, .38);
+}
+.rub-cell.sel b, .rub-cell.sel span { color: #fff; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* 偏愛分配 */
+.pref-row { display: grid; grid-template-columns: 1fr 62px; gap: 8px; align-items: center; margin-bottom: 7px; }
+.pref-row label { font-size: 13px; font-weight: 600; }
+.pref-total { font-size: 12px; margin-top: 6px; font-weight: 700; }
+.pref-total.ok { color: var(--green); }
+.pref-total.bad { color: var(--brand-red); }
+
+.btn {
+  width: 100%; padding: 13px; margin-top: 22px; border: none; cursor: pointer;
+  background: var(--brand-red); color: #fff; font-size: 15px; font-weight: 800;
+  border-radius: 11px; font-family: inherit; letter-spacing: 1px;
+  transition: opacity .15s;
+}
+.btn:hover { opacity: .9; }
+.btn.secondary { background: var(--brand-orange); }
+.btn.ghost { background: var(--cream-deep); color: var(--ink); }
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.msg { font-size: 12.5px; margin-top: 10px; padding: 9px 11px; border-radius: 8px; display: none; }
+.msg.err { display: block; background: #FBE4E1; color: var(--brand-red); }
+
+/* ============================================================
+ *  報告卡（對齊範例：橫式、左右兩欄）
+ * ============================================================ */
+.report {
+  width: 1123px; min-height: 794px;      /* A4 landscape @96dpi */
+  margin: 0 auto; color: var(--ink);
+  background:
+    radial-gradient(1200px 300px at 85% -8%, #FDF7EC 0%, rgba(253,247,236,0) 60%),
+    linear-gradient(160deg, #FCF6EA 0%, #F6ECD8 100%);
+  border: 1px solid #EAD9BC;
+  border-radius: 20px; box-shadow: 0 6px 26px rgba(150,115,55,.16);
+  padding: 30px 36px 26px; position: relative; overflow: hidden;
+}
+.report::before {              /* 右上角淡裝飾光暈 */
+  content: ""; position: absolute; top: -60px; right: -60px;
+  width: 200px; height: 200px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(233,196,61,.18), transparent 70%);
+}
+.report .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+.card {
+  background: rgba(255,255,255,.72); border: 1.5px solid #E7D6B6;
+  border-radius: var(--radius); padding: 15px 18px;
+  box-shadow: 0 3px 12px rgba(150,115,55,.10); position: relative;
+}
+.card.center { text-align: center; }
+
+/* ---- 標題區 ---- */
+.rep-head { display: flex; align-items: center; gap: 4px; margin-bottom: 14px; }
+.rep-head .staff { width: 132px; flex: none; }
+.rep-head .staff svg { width: 132px; height: auto; display: block; }
+.rep-title-wrap { border-left: 3px solid var(--brand-gold); padding-left: 16px; }
+.rep-title {
+  font-size: 31px; font-weight: 900; color: #4a3f2f; letter-spacing: 2px; line-height: 1.15;
+}
+.rep-subtitle { font-size: 12.5px; color: var(--brand-gold); font-weight: 700; letter-spacing: 1px; margin-top: 4px; }
+
+/* ---- 學生資料列 ---- */
+.stu-bar {
+  display: flex; flex-wrap: wrap; align-items: center;
+  background: linear-gradient(90deg, #FBF3E3, #FCF7EC);
+  border: 1.5px solid #E7D6B6; border-radius: 999px;
+  padding: 10px 22px; margin-bottom: 18px; font-size: 14.5px; color: var(--ink-soft);
+  box-shadow: 0 2px 8px rgba(150,115,55,.08);
+}
+.stu-bar b { color: var(--ink); font-weight: 800; margin-left: 2px; }
+.stu-bar i { width: 1px; height: 15px; background: #DEC9A2; margin: 0 18px; display: inline-block; }
+
+/* ---- 第一推薦 ---- */
+.reco { display: grid; grid-template-columns: 148px 1fr; gap: 14px; align-items: center; margin-bottom: 18px;
+  background: linear-gradient(135deg, #FDF1DF, #FBE7CC); border-color: #EFCF9E; }
+.badge {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  background: radial-gradient(circle at 50% 30%, #FFF6E4, #FBE7C6);
+  border: 1.5px solid var(--brand-gold); border-radius: 16px; padding: 10px 6px 8px;
+}
+.badge .crown svg { width: 40px; height: auto; display: block; }
+.badge-mid { display: flex; align-items: center; gap: 1px; }
+.badge .lau svg { width: 20px; height: 42px; display: block; }
+.badge .lau:last-child svg { transform: scaleX(-1); }
+.badge .txt { font-weight: 900; color: #6a4e22; font-size: 15px; letter-spacing: 2px;
+  writing-mode: vertical-rl; text-orientation: upright; line-height: 1.1; }
+.badge .stars { display: flex; gap: 3px; margin-top: 2px; }
+
+.reco-main .lead { font-size: 14px; color: var(--ink-soft); font-weight: 700; letter-spacing: 3px; }
+.reco-main .inst { display: flex; align-items: center; gap: 10px; margin: 2px 0 7px; position: relative; }
+.reco-main .inst-ico svg { width: 44px; height: 44px; display: block; }
+.reco-main .inst-name { font-size: 46px; font-weight: 900; color: var(--brand-orange); letter-spacing: 3px; }
+.reco-main .spk1 { margin-left: 2px; }
+.reco-main .spk1 svg, .reco-main .spk2 svg { filter: drop-shadow(0 1px 1px rgba(200,150,40,.35)); }
+.reco-main .spk2 { align-self: flex-start; margin-left: -4px; margin-top: 2px; }
+.reco-main p { font-size: 13.5px; margin: 0; color: var(--ink); line-height: 1.7; }
+
+/* ---- 卡片標題 ---- */
+.card h3 { margin: 0 0 12px; font-size: 16px; font-weight: 800; color: #5a4b36;
+  display: flex; align-items: center; gap: 8px; }
+.card h3 .ic { display: inline-flex; }
+.card h3 .ic svg { display: block; }
+.chart-card { padding-top: 14px; }
+
+/* 表頭的長條圖小圖示 */
+.bar-ic { width: 18px; height: 14px; background:
+  linear-gradient(var(--drums) 0 0) 0 40%/4px 60% no-repeat,
+  linear-gradient(var(--flute) 0 0) 7px 20%/4px 80% no-repeat,
+  linear-gradient(var(--piano) 0 0) 14px 55%/4px 45% no-repeat; }
+
+/* ---- 自繪長條圖 ---- */
+.bars { display: flex; flex-direction: column; gap: 15px; padding: 6px 2px 4px; }
+.bar-row { display: grid; grid-template-columns: 30px 52px 1fr 46px; align-items: center; gap: 8px; }
+.bar-ico svg { width: 26px; height: 26px; display: block; }
+.bar-name { font-size: 14px; font-weight: 700; color: var(--ink); }
+.bar-track { height: 15px; background: #EEE3CE; border-radius: 999px; overflow: hidden; box-shadow: inset 0 1px 2px rgba(150,115,55,.12); }
+.bar-fill { display: block; height: 100%; border-radius: 999px; box-shadow: 0 1px 3px rgba(0,0,0,.12); min-width: 6px; }
+.bar-val { font-size: 14px; font-weight: 800; color: var(--ink-soft); text-align: right; }
+
+.chart-box { position: relative; height: 200px; }
+.chart-box.radar { height: 236px; }
+
+/* ---- 優勢 / 建議 卡 ---- */
+.two-tips { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+.tip-card { overflow: hidden; }
+.tip-card h3 { color: var(--green); }
+.tip-card.warn h3 { color: var(--brand-orange); }
+.tip-card ul { margin: 0; padding-left: 4px; list-style: none; }
+.tip-card li { font-size: 13.5px; margin-bottom: 8px; padding-left: 16px; position: relative; line-height: 1.5; }
+.tip-card li::before { content: ""; position: absolute; left: 0; top: 7px; width: 7px; height: 7px; border-radius: 50%; }
+.tip-card.good li::before { background: var(--green); }
+.tip-card.warn li::before { background: var(--brand-orange); }
+.tip-card.good { background: linear-gradient(150deg, #F1F7EC, #E7F1DF); border-color: #CDE0C3; }
+.tip-card.warn { background: linear-gradient(150deg, #FDF1E1, #FBE7CE); border-color: #F0D6B4; }
+.deco-sprig { position: absolute; right: 6px; bottom: 4px; opacity: .55; pointer-events: none; }
+.deco-sprig svg { width: 58px; height: 58px; display: block; }
+
+/* ---- 老師建議 ---- */
+.teacher-card { background: linear-gradient(150deg, #FFFDF8, #FBF3E2); }
+.teacher-card h3 { font-size: 21px; color: #5a4b36; }
+.teacher-card h3 .ic svg { width: 34px; height: 34px; }
+.teacher-card p { font-size: 15px; line-height: 1.95; margin: 4px 0 0; color: var(--ink); }
+
+/* ---- 頁尾 ---- */
+.rep-foot {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  margin-top: 18px; font-size: 14px; color: #a9843f; font-weight: 700; letter-spacing: 1px;
+}
+.rep-foot svg:last-child { transform: scaleX(-1); }
+
+.placeholder-hint {
+  text-align: center; color: var(--ink-soft); font-size: 15px;
+  margin-top: 120px; opacity: .7;
+}
+
+/* ============================================================
+ *  範本疊字模式（底圖 = Canva 匯出 PNG，文字/圖表疊在座標上）
+ *  座標系＝設計原尺寸 1123×794
+ * ============================================================ */
+/* 獅尾四季春加糖：已 subset（Big5 全字集＋報告用字），Regular/Bold 各約數百 KB。
+   來源全字庫每檔約 7MB，subset 腳本見 tools/subset-font.py。 */
+@font-face {
+  font-family: "SweiSpringSugar";
+  src: url("assets/fonts/SweiSpringSugar-Regular.subset.woff2") format("woff2");
+  font-weight: 400; font-display: swap;
+}
+@font-face {
+  font-family: "SweiSpringSugar";
+  src: url("assets/fonts/SweiSpringSugar-Bold.subset.woff2") format("woff2");
+  font-weight: 700 900; font-display: swap;
+}
+#report {
+  position: relative; width: 1123px; height: 794px;
+  padding: 0 !important; margin: 0 auto; background: none !important;
+  border: none !important; border-radius: 0; overflow: hidden;
+  box-shadow: 0 6px 26px rgba(150,115,55,.16);
+}
+.tpl-bg { position: absolute; inset: 0; width: 1123px; height: 794px; display: block; }
+.ov {
+  position: absolute; font-family: "SweiSpringSugar", "Noto Sans TC", sans-serif;
+  color: #4a3f2f; line-height: 1.5;
+}
+.ov.info { line-height: 1; transform: translateY(-50%); }
+.ov.inst-name { font-size: 46px; font-weight: 900; color: #E5893C; letter-spacing: 2px; line-height: 1; }
+.ov.reco-text { font-size: 12.5px; line-height: 1.55; }
+.ov.cmt { font-size: 13.5px; }
+.ov.teacher-text { font-size: 15px; line-height: 1.9; }
+
+.chart-zone { position: absolute; }
+.cz-title { text-align: center; font-family: "SweiSpringSugar", "Noto Sans TC"; font-weight: 800; color: #5a4b36; }
+.radar-zone { left: 20px; top: 436px; width: 525px; height: 315px; }
+.radar-zone .cz-title { font-size: 15px; padding-top: 6px; }
+.radar-zone .cz-body { position: absolute; top: 30px; left: 10px; right: 10px; bottom: 10px; }
+.radar-zone canvas { width: 100% !important; height: 100% !important; }
+.bar-zone { left: 577px; top: 64px; width: 528px; height: 170px; }
+.bar-zone .cz-title { position: absolute; top: 12px; left: 0; right: 0; font-size: 15px; }
+.tpl-bars { position: absolute; inset: 0; }
+/* 每列絕對定位，對齊底圖中你原本的樂器圖示 */
+.tpl-bar-row { position: absolute; left: 48px; right: 22px; transform: translateY(-50%);
+  display: grid; grid-template-columns: 46px 1fr 44px; align-items: center; gap: 8px; }
+.tpl-bar-name { font-size: 13px; font-weight: 700; font-family: "SweiSpringSugar", "Noto Sans TC"; color: #4a3f2f; }
+.tpl-bar-track { height: 12px; background: #EEE3CE; border-radius: 99px; overflow: hidden; }
+.tpl-bar-fill { display: block; height: 100%; border-radius: 99px; }
+.tpl-bar-val { font-size: 13px; font-weight: 800; color: #6b6152; text-align: right; }
+
+@media print {
+  .panel { display: none !important; }
+  .app { display: block; }
+  .preview { height: auto; padding: 0; overflow: visible; }
+  .report { box-shadow: none; border-radius: 0; margin: 0; border: none; }
+  @page { size: A4 landscape; margin: 0; }
+}

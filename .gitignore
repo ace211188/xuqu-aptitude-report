@@ -1,0 +1,5 @@
+.DS_Store
+tools/*.woff2
+tools/subset_chars.txt
+tools/*.log
+.claude/

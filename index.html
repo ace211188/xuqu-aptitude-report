@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>序曲音樂學院｜適性學習測驗報告系統</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- ============ 左側：輸入面板 ============ -->
+    <div class="panel">
+      <h1>序曲音樂適性學習測驗</h1>
+      <p class="sub">填寫評分 → 一鍵產出品牌報告 PDF</p>
+
+      <div class="field"><label>學生姓名</label><input type="text" id="f-name" placeholder="王小明" /></div>
+      <div class="grid2">
+        <div class="field"><label>年齡</label><input type="number" id="f-age" min="1" max="99" placeholder="6" /></div>
+        <div class="field"><label>測驗日期</label><input type="date" id="f-date" /></div>
+      </div>
+      <div class="field"><label>測驗老師 <span class="note">（可選現有或直接輸入新老師）</span></label>
+        <input type="text" id="f-teacher" list="teacher-list" autocomplete="off" placeholder="選擇或輸入老師姓名" />
+        <datalist id="teacher-list"></datalist>
+      </div>
+
+      <div class="section-title">11 項指標評分　<span class="note" style="font-weight:400">點選對應分數格子</span></div>
+      <div id="indicator-fields"></div>
+
+      <div class="section-title">樂器偏愛分配（共 5 分）</div>
+      <p class="sub" style="margin-top:-4px">依孩子喜好，把 5 分自由分配給下列樂器</p>
+      <div id="pref-fields"></div>
+      <div id="pref-total" class="pref-total">偏愛分配合計：0 / 5</div>
+
+      <button class="btn" id="btn-gen">產生報告</button>
+      <div class="btn-row">
+        <button class="btn secondary" id="btn-pdf">下載 PDF</button>
+      </div>
+      <div id="msg" class="msg"></div>
+
+      <div class="section-title">歷史紀錄</div>
+      <div id="history"></div>
+    </div>
+
+    <!-- ============ 右側：報告預覽 ============ -->
+    <div class="preview">
+      <div id="report" class="report">
+        <div class="placeholder-hint">← 填寫左側資料後，按「產生報告」即可預覽</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="icons.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
