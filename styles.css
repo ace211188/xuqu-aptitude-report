@@ -92,26 +92,26 @@ input:focus, select:focus { outline: 2px solid var(--brand-orange); outline-offs
 
 /* ---------------- 指標評分表（點格子選分、變色） ---------------- */
 .rub-row {
-  display: grid; grid-template-columns: 62px 1fr; gap: 8px;
+  display: grid; grid-template-columns: 150px 1fr; gap: 14px;
   align-items: stretch; margin-bottom: 8px;
 }
-.rub-name { display: flex; flex-direction: column; justify-content: center; }
-.rub-name .rn-name { font-size: 13px; font-weight: 700; color: var(--ink); }
+.rub-name { display: flex; flex-direction: column; justify-content: center; padding-right: 4px; }
+.rub-name .rn-name { font-size: 15px; font-weight: 800; color: var(--ink); line-height: 1.25; }
 .rub-name .rn-scale {
-  font-size: 10px; color: #fff; background: var(--brand-gold);
-  border-radius: 20px; padding: 0 6px; width: fit-content; margin-top: 3px; font-weight: 700;
+  font-size: 10.5px; color: #fff; background: var(--brand-gold);
+  border-radius: 20px; padding: 1px 8px; width: fit-content; margin-top: 5px; font-weight: 700;
 }
-.rub-name .rub-note { font-size: 9px; color: var(--ink-soft); margin-top: 3px; line-height: 1.2; }
+.rub-name .rub-note { font-size: 10.5px; color: var(--ink-soft); margin-top: 5px; line-height: 1.35; }
 .rub-cells { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; }
 .rub-cell {
-  border: 1.5px solid var(--line); background: var(--cream); border-radius: 9px;
-  padding: 5px 3px; cursor: pointer; font-family: inherit; text-align: center;
-  display: flex; flex-direction: column; align-items: center; gap: 3px;
-  min-height: 58px; transition: transform .1s, background .12s, border-color .12s;
+  border: 1.5px solid var(--line); background: var(--cream); border-radius: 8px;
+  padding: 4px 3px; cursor: pointer; font-family: inherit; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  min-height: 44px; transition: transform .1s, background .12s, border-color .12s;
 }
 .rub-cell:hover { border-color: var(--brand-orange); background: #fff; transform: translateY(-1px); }
-.rub-cell b { font-size: 15px; font-weight: 800; color: var(--brand-gold); line-height: 1; }
-.rub-cell span { font-size: 9.5px; color: var(--ink-soft); line-height: 1.25; }
+.rub-cell b { font-size: 13px; font-weight: 800; color: var(--brand-gold); line-height: 1; }
+.rub-cell span { font-size: 9px; color: var(--ink-soft); line-height: 1.2; }
 .rub-cell.sel {
   background: var(--brand-orange); border-color: var(--brand-orange);
   box-shadow: 0 2px 7px rgba(229, 137, 60, .38);
