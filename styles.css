@@ -105,13 +105,13 @@ input:focus, select:focus { outline: 2px solid var(--brand-orange); outline-offs
 .rub-cells { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; }
 .rub-cell {
   border: 1.5px solid var(--line); background: var(--cream); border-radius: 8px;
-  padding: 4px 3px; cursor: pointer; font-family: inherit; text-align: center;
-  display: flex; flex-direction: column; align-items: center; gap: 2px;
-  min-height: 44px; transition: transform .1s, background .12s, border-color .12s;
+  padding: 8px 5px; cursor: pointer; font-family: inherit; text-align: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  min-height: 62px; transition: transform .1s, background .12s, border-color .12s;
 }
 .rub-cell:hover { border-color: var(--brand-orange); background: #fff; transform: translateY(-1px); }
-.rub-cell b { font-size: 13px; font-weight: 800; color: var(--brand-gold); line-height: 1; }
-.rub-cell span { font-size: 9px; color: var(--ink-soft); line-height: 1.2; }
+.rub-cell b { font-size: 14px; font-weight: 800; color: var(--brand-gold); line-height: 1; }
+.rub-cell span { font-size: 11px; color: var(--ink-soft); line-height: 1.3; }
 .rub-cell.sel {
   background: var(--brand-orange); border-color: var(--brand-orange);
   box-shadow: 0 2px 7px rgba(229, 137, 60, .38);
