@@ -344,5 +344,10 @@ input:focus, select:focus { outline: 2px solid var(--brand-orange); outline-offs
   #report-fit { width: 1123px !important; height: 794px !important; }
   #report-fit > #report { transform: none !important; }     /* 列印用原尺寸，不縮放 */
   #report { box-shadow: none !important; }
+  /* 強制列印背景色/漸層（長條圖、色塊等靠 CSS 背景畫的元素），否則列印時會消失 */
+  #report, #report * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
   @page { size: A4 landscape; margin: 0; }
 }
