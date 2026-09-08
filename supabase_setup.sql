@@ -14,9 +14,19 @@ create table if not exists public.adaptive_reports (
   prefs       jsonb not null,                 -- 偏愛分配 {piano:0,violin:1,...}
   results     jsonb,                           -- 四樂器計算結果（百分比等）
   top_instrument text,                         -- 第一推薦樂器
+  is_test     boolean not null default false,  -- 測試紀錄（不列入老師正式結算，但仍存於歷史）
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
+
+-- 既有資料表補欄位（重複執行安全）
+alter table public.adaptive_reports
+  add column if not exists is_test boolean not null default false;
+
+-- 以往名稱含「測試」字樣的舊資料，一併標記為測試
+update public.adaptive_reports
+  set is_test = true
+  where is_test = false and name like '%測試%';
 
 -- 依測驗日期排序查詢用
 create index if not exists idx_adaptive_reports_date

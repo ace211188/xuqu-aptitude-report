@@ -24,6 +24,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }   /* 確保 hidden 屬性一律隱藏（勝過下方各元件的 display 規則） */
 html, body { margin: 0; padding: 0; }
 body {
   font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
@@ -338,7 +339,7 @@ input:focus, select:focus { outline: 2px solid var(--brand-orange); outline-offs
 .tpl-bar-val { font-size: 13px; font-weight: 800; color: #6b6152; text-align: right; }
 
 @media print {
-  #input-view, .report-actionbar { display: none !important; }
+  #input-view, #history-view, #summary-view, .report-actionbar, #report-scores { display: none !important; }
   #report-view[hidden] { display: block !important; }      /* 確保列印時報告可見 */
   #report-stage { padding: 0 !important; display: block !important; }
   #report-fit { width: 1123px !important; height: 794px !important; }
@@ -351,3 +352,120 @@ input:focus, select:focus { outline: 2px solid var(--brand-orange); outline-offs
   }
   @page { size: A4 landscape; margin: 0; }
 }
+
+/* ============================================================
+ *  頂部導覽（歷史紀錄 / 每月結算）
+ * ============================================================ */
+.topnav {
+  display: flex; justify-content: center; gap: 12px;
+  padding: 14px 16px 0; flex-wrap: wrap;
+}
+.nav-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 20px; border: 1.5px solid var(--brand-gold);
+  background: #fff; color: var(--ink); font-size: 14.5px; font-weight: 800;
+  border-radius: 999px; cursor: pointer; font-family: inherit;
+  box-shadow: var(--shadow); transition: background .12s, transform .1s, border-color .12s;
+}
+.nav-btn:hover { background: var(--cream); border-color: var(--brand-orange); transform: translateY(-1px); }
+.nav-btn:active { transform: translateY(0); }
+
+/* 測試按鈕（不列入正式紀錄） */
+.form-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; align-items: center; }
+.btn.btn-test {
+  background: #fff; color: var(--brand-orange);
+  border: 2px dashed var(--brand-orange);
+}
+.btn.btn-test:hover { background: var(--orange-bg); opacity: 1; }
+.btn.btn-test .bt-sub { font-size: 11.5px; font-weight: 700; letter-spacing: 0; margin-left: 6px; opacity: .85; }
+
+/* 動作列標題 + 篩選欄位 + 測試徽章 */
+.report-actionbar .ab-title { font-size: 17px; font-weight: 900; color: var(--brand-red); letter-spacing: 1px; }
+.report-actionbar .ab-field { font-size: 13px; font-weight: 700; color: var(--ink-soft); display: inline-flex; align-items: center; gap: 6px; }
+.report-actionbar .ab-field select { width: auto; min-width: 120px; }
+.test-badge {
+  display: inline-flex; align-items: center; padding: 4px 12px;
+  background: var(--orange-bg); color: var(--brand-orange);
+  border: 1.5px solid var(--brand-orange); border-radius: 999px;
+  font-size: 12.5px; font-weight: 800; letter-spacing: .5px;
+}
+
+/* ============================================================
+ *  各項分數面板（歷史檢視，僅檢視不可改動）
+ * ============================================================ */
+.report-scores { max-width: 1000px; margin: 0 auto; padding: 0 16px 60px; }
+.rs-inner {
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 20px 24px 24px; box-shadow: var(--shadow);
+}
+.rs-title { font-size: 17px; font-weight: 900; color: var(--brand-orange); margin: 0 0 16px; letter-spacing: .5px; }
+.rs-readonly { font-size: 12px; font-weight: 700; color: #fff; background: var(--brand-gold); border-radius: 999px; padding: 2px 10px; letter-spacing: 0; }
+.rs-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.rs-table th, .rs-table td { padding: 8px 10px; border-bottom: 1px solid var(--cream-deep); text-align: left; }
+.rs-table thead th { font-size: 12.5px; color: var(--ink-soft); background: var(--cream); border-bottom: 2px solid var(--line); }
+.rs-table .rs-name { font-weight: 800; color: var(--ink); width: 130px; }
+.rs-table .rs-val { font-weight: 900; color: var(--brand-red); width: 90px; white-space: nowrap; }
+.rs-table .rs-val .rs-scale { font-size: 11px; font-weight: 700; color: var(--ink-soft); }
+.rs-table .rs-desc { color: var(--ink-soft); line-height: 1.4; }
+.rs-sub { font-size: 13px; font-weight: 800; color: #5a4b36; margin: 20px 0 10px; padding-bottom: 6px; border-bottom: 2px dashed var(--line); }
+.rs-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.rs-chip { font-size: 13px; background: var(--cream); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; color: var(--ink); }
+.rs-chip b { color: var(--brand-red); font-weight: 900; margin-left: 2px; }
+
+/* ============================================================
+ *  歷史紀錄畫面（依月份分組）
+ * ============================================================ */
+.history-list { max-width: 900px; margin: 0 auto; padding: 22px 16px 70px; }
+.hist-month { margin-bottom: 24px; }
+.hist-month-title {
+  font-size: 16px; font-weight: 900; color: var(--brand-red); margin: 0 0 12px;
+  padding-bottom: 8px; border-bottom: 2px solid var(--line); letter-spacing: 1px;
+  cursor: pointer; user-select: none;
+}
+.hist-month-title:hover { color: var(--brand-orange); }
+.hist-month-title .hm-caret { display: inline-block; width: 20px; color: var(--brand-gold); font-size: 13px; }
+.hist-month-title .hm-count { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); margin-left: 8px; }
+.hist-month.collapsed .hist-items { display: none; }
+.hist-items { display: flex; flex-direction: column; gap: 8px; }
+.hist-item {
+  display: grid; grid-template-columns: 1.6fr 1fr 0.9fr 1.3fr auto; gap: 10px; align-items: center;
+  background: #fff; border: 1px solid var(--line); border-radius: 12px;
+  padding: 12px 16px; cursor: pointer; box-shadow: var(--shadow);
+  transition: transform .1s, border-color .12s, background .12s;
+}
+.hist-item:hover { border-color: var(--brand-orange); transform: translateY(-1px); }
+.hist-item.is-test { background: var(--orange-bg); border-color: #F0D6B4; border-style: dashed; }
+.hist-item .hi-name { font-size: 15px; font-weight: 800; color: var(--ink); display: inline-flex; align-items: center; gap: 8px; }
+.hist-item .hi-date { font-size: 13px; color: var(--ink-soft); }
+.hist-item .hi-teacher { font-size: 13px; color: var(--ink-soft); }
+.hist-item .hi-top { font-size: 13px; color: var(--brand-orange); font-weight: 700; }
+.hist-item .hi-go { font-size: 13px; color: var(--brand-gold); font-weight: 800; text-align: right; }
+.mini-badge { font-size: 11px; font-weight: 800; color: #fff; background: var(--brand-orange); border-radius: 999px; padding: 1px 8px; letter-spacing: .5px; }
+.empty { text-align: center; color: var(--ink-soft); font-size: 14px; padding: 60px 20px; opacity: .8; }
+
+@media (max-width: 680px) {
+  .hist-item { grid-template-columns: 1fr auto; grid-auto-rows: auto; row-gap: 4px; }
+  .hist-item .hi-name { grid-column: 1; grid-row: 1; }
+  .hist-item .hi-go { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .hist-item .hi-date, .hist-item .hi-teacher, .hist-item .hi-top { grid-column: 1; font-size: 12.5px; }
+}
+
+/* ============================================================
+ *  每月結算表
+ * ============================================================ */
+.summary-content { max-width: 1000px; margin: 0 auto; padding: 22px 16px 70px; }
+.sum-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.sum-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 480px; }
+.sum-table th, .sum-table td { padding: 11px 14px; text-align: center; border-bottom: 1px solid var(--cream-deep); }
+.sum-table thead th {
+  background: var(--brand-red); color: #fff; font-weight: 800; font-size: 13.5px;
+  position: sticky; top: 0;
+}
+.sum-table thead th:first-child { text-align: left; }
+.sum-table .sum-month { text-align: left; font-weight: 800; color: var(--ink); white-space: nowrap; }
+.sum-table td { color: var(--ink); }
+.sum-table .sum-total { font-weight: 900; color: var(--brand-red); background: var(--cream); }
+.sum-table tbody tr:hover { background: var(--cream); }
+.sum-table tfoot td { border-top: 2px solid var(--line); font-weight: 900; background: var(--cream-deep); }
+.sum-note { font-size: 12.5px; color: var(--ink-soft); margin: 14px 4px 0; line-height: 1.6; }
+.sum-note b { color: var(--brand-orange); }

@@ -16,6 +16,12 @@
       <p class="sub">填寫學生資料與評分，一鍵產出品牌報告</p>
     </header>
 
+    <!-- 頂部導覽：歷史紀錄／每月結算 -->
+    <nav class="topnav">
+      <button class="nav-btn" id="btn-history">📋 歷史紀錄</button>
+      <button class="nav-btn" id="btn-summary">📊 每月結算</button>
+    </nav>
+
     <div class="form-wrap">
       <section class="form-section">
         <h2 class="section-title">學生基本資料</h2>
@@ -46,19 +52,16 @@
 
       <div class="form-actions">
         <button class="btn btn-lg" id="btn-gen">產生報告 →</button>
+        <button class="btn btn-lg btn-test" id="btn-gen-test">🧪 測試報告<span class="bt-sub">（不列入正式紀錄）</span></button>
       </div>
-
-      <section class="form-section">
-        <h2 class="section-title">歷史紀錄</h2>
-        <div id="history"></div>
-      </section>
     </div>
   </div>
 
-  <!-- ============ 畫面二：報告 ============ -->
+  <!-- ============ 畫面二：報告（產生後 & 歷史檢視共用） ============ -->
   <div id="report-view" class="view" hidden>
     <div class="report-actionbar">
       <button class="btn ghost" id="btn-back">← 返回編輯</button>
+      <span class="test-badge" id="report-test-badge" hidden>🧪 測試紀錄</span>
       <span class="ab-spacer"></span>
       <button class="btn secondary" id="btn-print">🖨 列印</button>
       <button class="btn" id="btn-pdf">⬇ 下載 PDF</button>
@@ -68,6 +71,32 @@
         <div id="report" class="report"></div>
       </div>
     </div>
+    <!-- 歷史檢視時，報告下方顯示各項分數（僅檢視不可改動） -->
+    <div id="report-scores" class="report-scores" hidden></div>
+  </div>
+
+  <!-- ============ 畫面三：歷史紀錄 ============ -->
+  <div id="history-view" class="view" hidden>
+    <div class="report-actionbar">
+      <button class="btn ghost" id="btn-hist-back">← 返回</button>
+      <span class="ab-title">歷史紀錄</span>
+      <span class="ab-spacer"></span>
+      <label class="ab-field">老師
+        <select id="hist-teacher"></select>
+      </label>
+      <button class="btn secondary" id="btn-hist-sort">日期 ↓ 新→舊</button>
+    </div>
+    <div id="history-list" class="history-list"></div>
+  </div>
+
+  <!-- ============ 畫面四：每月結算 ============ -->
+  <div id="summary-view" class="view" hidden>
+    <div class="report-actionbar">
+      <button class="btn ghost" id="btn-sum-back">← 返回</button>
+      <span class="ab-title">每月結算</span>
+      <span class="ab-spacer"></span>
+    </div>
+    <div id="summary-content" class="summary-content"></div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>

@@ -12,6 +12,10 @@ const el = (tag, cls, html) => {
   return n;
 };
 const round1 = (n) => Math.round(n * 10) / 10;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* 是否為「測試」紀錄：is_test 欄位為真，或（相容舊資料）姓名含「測試」字樣 */
+const isTestRecord = (r) => !!(r && (r.isTest || /測試/.test(r.name || "")));
 
 /* 依輸入內容做確定性種子（保證同一筆資料每次產出一致） */
 function hashSeed(str) {
@@ -274,9 +278,41 @@ function renderReport(data, comp, comments) {
   `;
   drawCharts(results, data.scores);
 }
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-/* ---------------- 畫面切換（輸入 ⇄ 報告）＋ 報告縮放 ---------------- */
+/* ---------------- 各項分數面板（歷史檢視用，僅檢視不可改動） ---------------- */
+function renderScoresPanel(data, comp) {
+  const box = $("#report-scores");
+  const indRows = D.INDICATORS.map((ind) => {
+    const v = data.scores[ind.key];
+    const lv = (v && ind.levels[v - 1]) ? ind.levels[v - 1] : "—";
+    return `<tr>
+      <td class="rs-name">${esc(ind.name)}</td>
+      <td class="rs-val">${v != null ? v : "—"} <span class="rs-scale">/ ${ind.scale}</span></td>
+      <td class="rs-desc">${esc(lv)}</td>
+    </tr>`;
+  }).join("");
+
+  const prefRow = D.INSTRUMENTS.map((i) =>
+    `<span class="rs-chip">${i.icon} ${esc(i.name)}：<b>${data.prefs[i.key] || 0}</b></span>`).join("");
+  const resRow = comp.results.map((r) =>
+    `<span class="rs-chip">${r.icon} ${esc(r.name)}：<b>${r.pct}%</b></span>`).join("");
+
+  box.innerHTML = `
+    <div class="rs-inner">
+      <h2 class="rs-title">各項評分明細　<span class="rs-readonly">僅檢視 · 不可修改</span></h2>
+      <table class="rs-table">
+        <thead><tr><th>指標</th><th>分數</th><th>級距描述</th></tr></thead>
+        <tbody>${indRows}</tbody>
+      </table>
+      <div class="rs-sub">樂器偏愛分配（共 ${D.PREFERENCE_TOTAL} 分）</div>
+      <div class="rs-chips">${prefRow}</div>
+      <div class="rs-sub">四樂器適性分數</div>
+      <div class="rs-chips">${resRow}</div>
+    </div>
+  `;
+}
+
+/* ---------------- 畫面切換 ＋ 報告縮放 ---------------- */
 const REPORT_W = 1123, REPORT_H = 794;
 // 依可用寬度把報告等比縮放，讓整份報告完整顯示（不超過原尺寸）
 function fitReport() {
@@ -290,21 +326,31 @@ function fitReport() {
   fit.style.width = REPORT_W * scale + "px";
   fit.style.height = REPORT_H * scale + "px";
 }
-function showReport() {
-  $("#input-view").hidden = true;
+
+const VIEWS = ["input-view", "report-view", "history-view", "summary-view"];
+function hideAllViews() { VIEWS.forEach((id) => { const v = document.getElementById(id); if (v) v.hidden = true; }); }
+
+let reportMode = "generate"; // "generate"（產生後）｜"review"（歷史檢視）
+function showReport(mode, isTest) {
+  reportMode = mode;
+  hideAllViews();
   $("#report-view").hidden = false;
+
+  const back = $("#btn-back");
+  back.textContent = (mode === "review") ? "← 返回歷史紀錄" : "← 返回編輯";
+  $("#report-scores").hidden = (mode !== "review");
+  $("#report-test-badge").hidden = !isTest;
+
   fitReport();
   window.scrollTo(0, 0);
 }
-function showInput() {
-  $("#report-view").hidden = true;
-  $("#input-view").hidden = false;
-  window.scrollTo(0, 0);
-}
+function showInput() { hideAllViews(); $("#input-view").hidden = false; window.scrollTo(0, 0); }
+function showHistory() { hideAllViews(); $("#history-view").hidden = false; renderHistoryPage(); window.scrollTo(0, 0); }
+function showSummary() { hideAllViews(); $("#summary-view").hidden = false; renderSummary(); window.scrollTo(0, 0); }
 
-/* ---------------- 主流程 ---------------- */
+/* ---------------- 主流程：產生報告 ---------------- */
 let lastData = null;
-function generate() {
+function generate(isTest) {
   const { data, errs } = collectInput();
   const msg = $("#msg");
   if (errs.length) {
@@ -320,8 +366,21 @@ function generate() {
   renderReport(data, comp, comments);
   lastData = { data, comp };
   rememberTeacher(data.teacher);
-  saveRecord(data, comp);
-  showReport();          // 產生後跳轉到報告畫面
+  saveRecord(data, comp, !!isTest);
+  showReport("generate", !!isTest);   // 產生後跳轉到報告畫面
+}
+
+/* ---------------- 歷史檢視（僅檢視不可改動） ---------------- */
+function openReview(id) {
+  const r = records.find((x) => x.id === id);
+  if (!r) return;
+  const data = { name: r.name, age: r.age, date: r.date, teacher: r.teacher, scores: r.scores || {}, prefs: r.prefs || {} };
+  const comp = computeScores(data);
+  const comments = buildComments(data);
+  renderReport(data, comp, comments);
+  renderScoresPanel(data, comp);
+  lastData = { data, comp };
+  showReport("review", isTestRecord(r));
 }
 
 /* ---------------- PDF 匯出 ---------------- */
@@ -347,11 +406,11 @@ async function exportPDF() {
   const ratio = Math.min(pw / canvas.width, ph / canvas.height);
   const w = canvas.width * ratio, h = canvas.height * ratio;
   pdf.addImage(img, "JPEG", (pw - w) / 2, (ph - h) / 2, w, h);
-  const d = data.date.replace(/-/g, "");
+  const d = (data.date || "").replace(/-/g, "");
   pdf.save(`${d}_${data.name}_適性測驗報告.pdf`);
 }
 
-/* 列印：@media print 會隱藏輸入畫面與動作列、以原尺寸輸出報告 */
+/* 列印：@media print 會隱藏其他畫面、以原尺寸輸出報告 */
 function printReport() {
   if (!lastData) return;
   window.print();
@@ -369,23 +428,25 @@ function sbHeaders(extra) {
 }
 
 // 把一筆輸入 + 結果，轉成資料列
-function toRow(data, comp) {
+function toRow(data, comp, isTest) {
   return {
     id: data.date + "|" + data.name,
     name: data.name, age: data.age ? Number(data.age) : null,
     test_date: data.date, teacher: data.teacher,
     scores: data.scores, prefs: data.prefs,
     results: comp.results, top_instrument: comp.top.name,
+    is_test: !!isTest,
   };
 }
 // 資料列 → 畫面/表單用格式
 const rowToRec = (r) => ({
   id: r.id, name: r.name, age: r.age, date: r.test_date, teacher: r.teacher,
   scores: r.scores, prefs: r.prefs, top: r.top_instrument,
+  isTest: !!r.is_test || /測試/.test(r.name || ""),
 });
 
-async function saveRecord(data, comp) {
-  const row = toRow(data, comp);
+async function saveRecord(data, comp, isTest) {
+  const row = toRow(data, comp, isTest);
   if (useCloud()) {
     try {
       const res = await fetch(`${SB.url}/rest/v1/${SB.table}?on_conflict=id`, {
@@ -402,14 +463,14 @@ async function saveRecord(data, comp) {
   const i = records.findIndex((r) => r.id === rec.id);
   if (i >= 0) records[i] = rec; else records.unshift(rec);
   localStorage.setItem(LS_KEY, JSON.stringify(records.slice(0, 200)));
-  renderHistory();
+  afterRecordsChanged();
 }
 
 async function refreshRecords() {
   if (useCloud()) {
     try {
       const res = await fetch(
-        `${SB.url}/rest/v1/${SB.table}?select=*&order=test_date.desc&limit=200`,
+        `${SB.url}/rest/v1/${SB.table}?select=*&order=test_date.desc&limit=500`,
         { headers: sbHeaders() });
       if (!res.ok) throw new Error("read HTTP " + res.status);
       records = (await res.json()).map(rowToRec);
@@ -417,33 +478,146 @@ async function refreshRecords() {
   } else {
     records = readLocal();
   }
-  renderHistory();
+  afterRecordsChanged();
 }
 function readLocal() {
-  try { return JSON.parse(localStorage.getItem(LS_KEY)) || []; } catch { return []; }
+  try {
+    const arr = JSON.parse(localStorage.getItem(LS_KEY)) || [];
+    return arr.map((r) => ({ ...r, isTest: !!r.isTest || /測試/.test(r.name || "") }));
+  } catch { return []; }
 }
 
-function renderHistory() {
-  const box = $("#history");
-  if (!records.length) { box.innerHTML = `<div style="font-size:12px;color:#999">尚無紀錄</div>`; return; }
-  box.innerHTML = records.slice(0, 30).map((r) =>
-    `<div class="hist-item" data-id="${esc(r.id)}" style="font-size:12.5px;padding:6px 8px;border-bottom:1px solid #eee;cursor:pointer">
-       <b>${esc(r.name)}</b> · ${esc(r.date)} · 推薦 ${esc(r.top || "")}</div>`).join("");
+// 紀錄變動後，重繪目前開著的動態畫面
+function afterRecordsChanged() {
+  if (!$("#history-view").hidden) renderHistoryPage();
+  if (!$("#summary-view").hidden) renderSummary();
+}
+
+/* ---------------- 歷史紀錄畫面（以月份區分、可依老師檢視、日期正反排序） ---------------- */
+let histTeacher = "";        // ""＝全部老師
+let histSort = "desc";       // "desc"＝新→舊、"asc"＝舊→新
+let histExpanded = null;     // 展開中的月份集合（預設＝本月，其餘收合）
+
+// 所有出現過的老師（預設清單 + 自訂 + 紀錄內），供篩選下拉用
+function allTeachers() {
+  const fromRecords = records.map((r) => r.teacher).filter(Boolean);
+  return [...new Set([...TEACHER_PRESETS, ...loadTeachers(), ...fromRecords])];
+}
+
+function renderHistoryPage() {
+  // 老師篩選下拉
+  const sel = $("#hist-teacher");
+  sel.innerHTML = `<option value="">全部老師</option>` +
+    allTeachers().map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+  sel.value = histTeacher;
+
+  // 排序鍵按鈕文字
+  $("#btn-hist-sort").textContent = histSort === "desc" ? "日期 ↓ 新→舊" : "日期 ↑ 舊→新";
+
+  let list = records.slice();
+  if (histTeacher) list = list.filter((r) => r.teacher === histTeacher);
+  const cmp = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  list.sort((a, b) => histSort === "desc" ? -cmp(a, b) : cmp(a, b));
+
+  const box = $("#history-list");
+  if (!list.length) { box.innerHTML = `<div class="empty">尚無紀錄</div>`; return; }
+
+  // 依月份分組（YYYY-MM）
+  const groups = {};
+  list.forEach((r) => { const m = (r.date || "").slice(0, 7); (groups[m] = groups[m] || []).push(r); });
+  const months = Object.keys(groups).sort((a, b) => histSort === "desc" ? (a < b ? 1 : -1) : (a > b ? 1 : -1));
+
+  // 預設展開「本月」，其餘收合；找不到本月則展開最靠前的月份
+  if (histExpanded === null) histExpanded = new Set([new Date().toISOString().slice(0, 7)]);
+  if (months.length && !months.some((m) => histExpanded.has(m))) histExpanded.add(months[0]);
+
+  box.innerHTML = months.map((m) => {
+    const [y, mo] = m.split("-");
+    const open = histExpanded.has(m);
+    const items = groups[m].map((r) => {
+      const badge = isTestRecord(r) ? `<span class="mini-badge">測試</span>` : "";
+      return `<div class="hist-item ${isTestRecord(r) ? "is-test" : ""}" data-id="${esc(r.id)}">
+        <span class="hi-name">${esc(r.name)}${badge}</span>
+        <span class="hi-date">${esc(r.date)}</span>
+        <span class="hi-teacher">${esc(r.teacher || "—")}</span>
+        <span class="hi-top">推薦 ${esc(r.top || "—")}</span>
+        <span class="hi-go">檢視 ›</span>
+      </div>`;
+    }).join("");
+    return `<section class="hist-month ${open ? "" : "collapsed"}">
+      <h3 class="hist-month-title" data-toggle="${m}">
+        <span class="hm-caret">${open ? "▾" : "▸"}</span>${y} 年 ${Number(mo)} 月 <span class="hm-count">${groups[m].length} 筆</span>
+      </h3>
+      <div class="hist-items">${items}</div>
+    </section>`;
+  }).join("");
+
+  // 點月份標題 → 展開／收合
+  box.querySelectorAll(".hist-month-title").forEach((h) =>
+    h.addEventListener("click", () => {
+      const m = h.dataset.toggle;
+      if (histExpanded.has(m)) histExpanded.delete(m); else histExpanded.add(m);
+      renderHistoryPage();
+    }));
+  // 點紀錄 → 檢視
   box.querySelectorAll(".hist-item").forEach((n) =>
-    n.addEventListener("click", () => loadRecord(n.dataset.id)));
-}
-function loadRecord(id) {
-  const r = records.find((x) => x.id === id);
-  if (!r) return;
-  $("#f-name").value = r.name; $("#f-age").value = r.age || "";
-  $("#f-date").value = r.date; $("#f-teacher").value = r.teacher || "";
-  D.INDICATORS.forEach((ind) => { if (r.scores[ind.key]) selectCell(ind.key, r.scores[ind.key]); });
-  D.INSTRUMENTS.forEach((i) => { $(`#pref-${i.key}`).value = r.prefs[i.key] || 0; });
-  updatePrefTotal(); generate();
+    n.addEventListener("click", () => openReview(n.dataset.id)));
 }
 
-/* ---------------- 測驗老師清單（預設 3 位 + 記住新輸入的） ---------------- */
-const TEACHER_PRESETS = ["宇群", "奕寬", "美君"];
+/* ---------------- 每月結算（每月每位老師執行幾次正式適性測驗） ---------------- */
+function renderSummary() {
+  const box = $("#summary-content");
+  const official = records.filter((r) => !isTestRecord(r));
+  const testTotal = records.length - official.length;
+
+  if (!official.length) {
+    box.innerHTML = `<div class="empty">尚無正式紀錄${testTotal ? `（另有 ${testTotal} 筆測試紀錄不列入）` : ""}</div>`;
+    return;
+  }
+
+  const tName = (r) => r.teacher || "（未填）";
+  const present = [...new Set(official.map(tName))];
+  // 欄位順序：預設老師（有紀錄者）在前，其餘老師在後
+  const teachers = [
+    ...TEACHER_PRESETS.filter((t) => present.includes(t)),
+    ...present.filter((t) => !TEACHER_PRESETS.includes(t)),
+  ];
+
+  const months = [...new Set(official.map((r) => (r.date || "").slice(0, 7)))].sort().reverse();
+
+  const head = `<tr><th>月份</th>${teachers.map((t) => `<th>${esc(t)}</th>`).join("")}<th>合計</th></tr>`;
+  const rows = months.map((m) => {
+    const [y, mo] = m.split("-");
+    let rowTotal = 0;
+    const cells = teachers.map((t) => {
+      const c = official.filter((r) => (r.date || "").slice(0, 7) === m && tName(r) === t).length;
+      rowTotal += c;
+      return `<td>${c || ""}</td>`;
+    }).join("");
+    return `<tr><td class="sum-month">${y}/${Number(mo)}</td>${cells}<td class="sum-total">${rowTotal}</td></tr>`;
+  }).join("");
+
+  let grand = 0;
+  const totalCells = teachers.map((t) => {
+    const c = official.filter((r) => tName(r) === t).length;
+    grand += c;
+    return `<td class="sum-total">${c}</td>`;
+  }).join("");
+
+  box.innerHTML = `
+    <div class="sum-wrap">
+      <table class="sum-table">
+        <thead>${head}</thead>
+        <tbody>${rows}</tbody>
+        <tfoot><tr><td class="sum-month">總計</td>${totalCells}<td class="sum-total">${grand}</td></tr></tfoot>
+      </table>
+    </div>
+    <p class="sum-note">＊每格數字＝該月該老師執行的<b>正式</b>適性測驗次數；測試紀錄（共 ${testTotal} 筆）不列入結算。</p>
+  `;
+}
+
+/* ---------------- 測驗老師清單（預設 6 位 + 記住新輸入的） ---------------- */
+const TEACHER_PRESETS = ["宇群", "奕寬", "美君", "恩妤", "孟凱", "蓁芸"];
 const LS_TEACHERS = "overture_teachers";
 function loadTeachers() { try { return JSON.parse(localStorage.getItem(LS_TEACHERS)) || []; } catch { return []; } }
 function renderTeacherOptions() {
@@ -468,10 +642,23 @@ window.addEventListener("DOMContentLoaded", () => {
   renderTeacherOptions();
   updatePrefTotal();
   $("#f-date").value = new Date().toISOString().slice(0, 10);
-  $("#btn-gen").addEventListener("click", generate);
+
+  $("#btn-gen").addEventListener("click", () => generate(false));
+  $("#btn-gen-test").addEventListener("click", () => generate(true));
   $("#btn-pdf").addEventListener("click", exportPDF);
   $("#btn-print").addEventListener("click", printReport);
-  $("#btn-back").addEventListener("click", showInput);
+  $("#btn-back").addEventListener("click", () => { reportMode === "review" ? showHistory() : showInput(); });
+
+  // 頂部導覽
+  $("#btn-history").addEventListener("click", showHistory);
+  $("#btn-summary").addEventListener("click", showSummary);
+  $("#btn-hist-back").addEventListener("click", showInput);
+  $("#btn-sum-back").addEventListener("click", showInput);
+
+  // 歷史紀錄篩選 / 排序
+  $("#hist-teacher").addEventListener("change", (e) => { histTeacher = e.target.value; renderHistoryPage(); });
+  $("#btn-hist-sort").addEventListener("click", () => { histSort = histSort === "desc" ? "asc" : "desc"; renderHistoryPage(); });
+
   refreshRecords();
 });
 // 視窗縮放時，若正在看報告則重新計算縮放比例
