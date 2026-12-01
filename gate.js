@@ -56,7 +56,7 @@
     }
     g.hidden = false;
     if (mode === "closed") {
-      g.innerHTML = `<div class="g-card"><h2>🔒 尚未設定密碼</h2><p>測驗紀錄改成要密碼才能看。密碼還沒設定，請聯絡宇群。</p></div>`;
+      g.innerHTML = `<div class="g-card"><h2>這個舊版已停用</h2><p>適性測驗報告已經搬到序曲系統，請到序曲系統後台使用。</p></div>`;
       return Promise.resolve();
     }
     const setup = mode === "setup";
