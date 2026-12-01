@@ -424,8 +424,10 @@ let records = [];          // 記憶體快取，畫面由此渲染
 
 function sbHeaders(extra) {
   return Object.assign({ apikey: SB.key, Authorization: "Bearer " + SB.key,
-    "Content-Type": "application/json" }, extra || {});
+    "Content-Type": "application/json" }, window.Gate ? Gate.headers() : {}, extra || {});
 }
+// 資料庫回「沒權限」＝登入過期：請使用者重新登入
+const isDenied = (res) => res.status === 401 || res.status === 403;
 
 // 把一筆輸入 + 結果，轉成資料列
 function toRow(data, comp, isTest) {
@@ -449,11 +451,13 @@ async function saveRecord(data, comp, isTest) {
   const row = toRow(data, comp, isTest);
   if (useCloud()) {
     try {
-      const res = await fetch(`${SB.url}/rest/v1/${SB.table}?on_conflict=id`, {
+      const post = () => fetch(`${SB.url}/rest/v1/${SB.table}?on_conflict=id`, {
         method: "POST",
         headers: sbHeaders({ Prefer: "resolution=merge-duplicates,return=minimal" }),
         body: JSON.stringify(row),
       });
+      let res = await post();
+      if (isDenied(res)) { await Gate.expired(); res = await post(); }
       if (!res.ok) throw new Error("save HTTP " + res.status);
       await refreshRecords();
       return;
@@ -654,12 +658,14 @@ window.addEventListener("DOMContentLoaded", () => {
   $("#btn-summary").addEventListener("click", showSummary);
   $("#btn-hist-back").addEventListener("click", showInput);
   $("#btn-sum-back").addEventListener("click", showInput);
+  $("#btn-logout").addEventListener("click", () => { if (confirm("登出這台裝置？下次要重新輸入密碼。")) Gate.logout(); });
 
   // 歷史紀錄篩選 / 排序
   $("#hist-teacher").addEventListener("change", (e) => { histTeacher = e.target.value; renderHistoryPage(); });
   $("#btn-hist-sort").addEventListener("click", () => { histSort = histSort === "desc" ? "asc" : "desc"; renderHistoryPage(); });
 
-  refreshRecords();
+  // 先登入（資料庫要密碼才能讀寫），再讀紀錄
+  (useCloud() ? Gate.ensure() : Promise.resolve()).then(refreshRecords);
 });
 // 視窗縮放時，若正在看報告則重新計算縮放比例
 window.addEventListener("resize", () => {
